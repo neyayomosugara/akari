@@ -424,9 +424,17 @@ void main() {
 }
 `;
   let draw = () => {};
-  if (gl) {
-    const prog = (v, f) => {
-      const p = gl.createProgram();
+  // 背景の準備が済んだ（または描けない）ことを splash.js に知らせる
+  const ready = () => dispatchEvent(new Event("background-ready"));
+  const pause = (ms) => new Promise((ok) => setTimeout(ok, ms));
+  const start = async () => {
+    // シェーダーの準備は数秒かかることがある。先に起動画面を描かせてから始める
+    await window.splashShown;
+    // 準備の完了を、画面を止めずに確かめるための拡張機能
+    const parallel = gl.getExtension("KHR_parallel_shader_compile");
+    const compile = (v, f) => {
+      const p = gl.createProgram(),
+        shaders = [];
       for (const [ty, s] of [
         [gl.VERTEX_SHADER, v],
         [gl.FRAGMENT_SHADER, f],
@@ -434,11 +442,17 @@ void main() {
         const h = gl.createShader(ty);
         gl.shaderSource(h, s.replace(/\/\/.*$/gm, ""));
         gl.compileShader(h);
-        if (!gl.getShaderParameter(h, gl.COMPILE_STATUS)) console.error(gl.getShaderInfoLog(h));
         gl.attachShader(p, h);
+        shaders.push(h);
       }
       gl.bindAttribLocation(p, 0, "p");
       gl.linkProgram(p);
+      return { p, shaders };
+    };
+    // compile の結果を受け取る。終わる前に呼ぶと画面が止まるので、必ず待ってから呼ぶ
+    const prog = ({ p, shaders }) => {
+      for (const h of shaders)
+        if (!gl.getShaderParameter(h, gl.COMPILE_STATUS)) console.error(gl.getShaderInfoLog(h));
       const u = {},
         n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS);
       for (let i = 0; i < n; i++) {
@@ -450,9 +464,12 @@ void main() {
     // 光の強さを細かく記録できる形式が使えるか
     const half = gl.getExtension("EXT_color_buffer_float") || gl.getExtension("EXT_color_buffer_half_float");
     gl.getExtension("OES_texture_float_linear");
-    const PC = prog(VS_C, FS_C),
-      PF = prog(VS_FULL, FS_F),
-      PM = prog(VS_FULL, FS);
+    const jobs = [compile(VS_C, FS_C), compile(VS_FULL, FS_F), compile(VS_FULL, FS)];
+    if (parallel)
+      while (!gl.isContextLost() && !jobs.every((j) => gl.getProgramParameter(j.p, parallel.COMPLETION_STATUS_KHR)))
+        await pause(30);
+    if (gl.isContextLost()) throw new Error("WebGL context lost");
+    const [PC, PF, PM] = jobs.map(prog);
     const tri = gl.createBuffer();
     gl.bindBuffer(gl.ARRAY_BUFFER, tri);
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
@@ -643,6 +660,10 @@ void main() {
       const op = r ? 1 : Math.min(1, (ms - t0) / SETTINGS.introMs);
       gl.uniform1f(u.open, op * op * (3 - 2 * op));
       gl.drawArrays(gl.TRIANGLES, 0, 3);
+      if (cv.style.visibility) {
+        cv.style.visibility = "";
+        ready();
+      }
       if (!r && !document.hidden) kick();
     };
     const kick = () => {
@@ -696,5 +717,16 @@ void main() {
     cv.addEventListener("webglcontextlost", () => {
       cv.style.display = "none";
     });
-  } else cv.style.display = "none";
+  };
+  const giveUp = () => {
+    cv.style.display = "none";
+    ready();
+  };
+  if (gl) {
+    cv.style.visibility = "hidden"; // 描けるまでは fallback の静止画を見せる
+    start().catch((e) => {
+      console.error(e);
+      giveUp();
+    });
+  } else giveUp();
 })();
