@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>佐伯 紅梨</title>
+  <meta name="description" content="佐伯紅梨のホームページ。農業ロボット「tsuchinoko」リーダー。広島商船高専 流通情報工学科 4年。">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kurenaido&display=swap">
+  <link rel="stylesheet" href="style.css">
+  <script src="main.js" defer></script>
+</head>
+<body>
+
+  <!-- 背景。main.js が canvas に描く。描けない環境では fallback の静止画が見える -->
+  <div class="fallback" aria-hidden="true"></div>
+  <canvas id="background" aria-hidden="true"></canvas>
+
+  <!-- 場面1：水面 -->
+  <!-- <span class="keep"> は、その中で改行させないための囲み -->
+  <header class="top">
+    <!-- 写真。差し替えるときは img/akari.jpg を置き換える（縦横比 4:5 推奨）
+         形は水たまり（ゆがんだ長方形）。下の <path d="..."> が輪郭で、3か所とも同じものにする -->
+    <figure class="portrait">
+      <div class="puddle">
+        <img src="img/akari.jpg" width="960" height="1200"
+             alt="広島AIフードテックハッカソンの賞状を持って笑う佐伯紅梨">
+        <!-- 水たまりのふちの光 -->
+        <svg class="rim" viewBox="0 0 1 1" preserveAspectRatio="none" aria-hidden="true">
+          <path class="glow" d="M0.18 0.0159C0.2192 0.0085 0.2569 0.0141 0.2954 0.0134C0.3339 0.0126 0.3723 0.0095 0.4108 0.0115C0.4493 0.0136 0.4878 0.0193 0.5262 0.0256C0.5647 0.0319 0.6032 0.0442 0.6416 0.0492C0.6801 0.0542 0.7192 0.0561 0.757 0.0556C0.7949 0.0552 0.8347 0.0387 0.8689 0.0465C0.9031 0.0543 0.9452 0.0773 0.9621 0.1025C0.9789 0.1277 0.9699 0.1666 0.97 0.1978C0.9701 0.2291 0.9633 0.2594 0.9626 0.2902C0.9619 0.3209 0.9646 0.3517 0.9659 0.3825C0.9672 0.4133 0.9709 0.444 0.9706 0.4748C0.9704 0.5056 0.9666 0.5364 0.9644 0.5671C0.9621 0.5979 0.9577 0.6287 0.957 0.6595C0.9563 0.6903 0.9596 0.721 0.9603 0.7518C0.961 0.7826 0.9692 0.8157 0.9612 0.8441C0.9533 0.8726 0.936 0.9065 0.9124 0.9224C0.8889 0.9383 0.8546 0.936 0.82 0.9397C0.7854 0.9434 0.7431 0.9399 0.7046 0.9445C0.6661 0.9491 0.6277 0.9608 0.5892 0.9674C0.5507 0.9741 0.5122 0.9815 0.4738 0.9843C0.4353 0.9872 0.3968 0.9825 0.3584 0.9847C0.3199 0.9869 0.283 0.9986 0.243 0.9976C0.2029 0.9967 0.1518 0.9958 0.1183 0.979C0.0849 0.9621 0.0524 0.9257 0.0422 0.8962C0.0319 0.8668 0.053 0.8332 0.0567 0.8022C0.0605 0.7711 0.0656 0.7406 0.0646 0.7098C0.0635 0.6791 0.0548 0.6483 0.0504 0.6175C0.046 0.5867 0.0388 0.556 0.0382 0.5252C0.0375 0.4944 0.0431 0.4636 0.0465 0.4329C0.05 0.4021 0.0582 0.3713 0.059 0.3405C0.0597 0.3097 0.056 0.279 0.0512 0.2482C0.0464 0.2174 0.0287 0.1875 0.0303 0.1559C0.0318 0.1242 0.0355 0.0815 0.0605 0.0582C0.0854 0.0349 0.1408 0.0234 0.18 0.0159Z"/>
+          <path d="M0.18 0.0159C0.2192 0.0085 0.2569 0.0141 0.2954 0.0134C0.3339 0.0126 0.3723 0.0095 0.4108 0.0115C0.4493 0.0136 0.4878 0.0193 0.5262 0.0256C0.5647 0.0319 0.6032 0.0442 0.6416 0.0492C0.6801 0.0542 0.7192 0.0561 0.757 0.0556C0.7949 0.0552 0.8347 0.0387 0.8689 0.0465C0.9031 0.0543 0.9452 0.0773 0.9621 0.1025C0.9789 0.1277 0.9699 0.1666 0.97 0.1978C0.9701 0.2291 0.9633 0.2594 0.9626 0.2902C0.9619 0.3209 0.9646 0.3517 0.9659 0.3825C0.9672 0.4133 0.9709 0.444 0.9706 0.4748C0.9704 0.5056 0.9666 0.5364 0.9644 0.5671C0.9621 0.5979 0.9577 0.6287 0.957 0.6595C0.9563 0.6903 0.9596 0.721 0.9603 0.7518C0.961 0.7826 0.9692 0.8157 0.9612 0.8441C0.9533 0.8726 0.936 0.9065 0.9124 0.9224C0.8889 0.9383 0.8546 0.936 0.82 0.9397C0.7854 0.9434 0.7431 0.9399 0.7046 0.9445C0.6661 0.9491 0.6277 0.9608 0.5892 0.9674C0.5507 0.9741 0.5122 0.9815 0.4738 0.9843C0.4353 0.9872 0.3968 0.9825 0.3584 0.9847C0.3199 0.9869 0.283 0.9986 0.243 0.9976C0.2029 0.9967 0.1518 0.9958 0.1183 0.979C0.0849 0.9621 0.0524 0.9257 0.0422 0.8962C0.0319 0.8668 0.053 0.8332 0.0567 0.8022C0.0605 0.7711 0.0656 0.7406 0.0646 0.7098C0.0635 0.6791 0.0548 0.6483 0.0504 0.6175C0.046 0.5867 0.0388 0.556 0.0382 0.5252C0.0375 0.4944 0.0431 0.4636 0.0465 0.4329C0.05 0.4021 0.0582 0.3713 0.059 0.3405C0.0597 0.3097 0.056 0.279 0.0512 0.2482C0.0464 0.2174 0.0287 0.1875 0.0303 0.1559C0.0318 0.1242 0.0355 0.0815 0.0605 0.0582C0.0854 0.0349 0.1408 0.0234 0.18 0.0159Z"/>
+        </svg>
+      </div>
+    </figure>
+    <!-- 写真を切り抜く形（画面には出ない） -->
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+      <clipPath id="puddle" clipPathUnits="objectBoundingBox">
+        <path d="M0.18 0.0159C0.2192 0.0085 0.2569 0.0141 0.2954 0.0134C0.3339 0.0126 0.3723 0.0095 0.4108 0.0115C0.4493 0.0136 0.4878 0.0193 0.5262 0.0256C0.5647 0.0319 0.6032 0.0442 0.6416 0.0492C0.6801 0.0542 0.7192 0.0561 0.757 0.0556C0.7949 0.0552 0.8347 0.0387 0.8689 0.0465C0.9031 0.0543 0.9452 0.0773 0.9621 0.1025C0.9789 0.1277 0.9699 0.1666 0.97 0.1978C0.9701 0.2291 0.9633 0.2594 0.9626 0.2902C0.9619 0.3209 0.9646 0.3517 0.9659 0.3825C0.9672 0.4133 0.9709 0.444 0.9706 0.4748C0.9704 0.5056 0.9666 0.5364 0.9644 0.5671C0.9621 0.5979 0.9577 0.6287 0.957 0.6595C0.9563 0.6903 0.9596 0.721 0.9603 0.7518C0.961 0.7826 0.9692 0.8157 0.9612 0.8441C0.9533 0.8726 0.936 0.9065 0.9124 0.9224C0.8889 0.9383 0.8546 0.936 0.82 0.9397C0.7854 0.9434 0.7431 0.9399 0.7046 0.9445C0.6661 0.9491 0.6277 0.9608 0.5892 0.9674C0.5507 0.9741 0.5122 0.9815 0.4738 0.9843C0.4353 0.9872 0.3968 0.9825 0.3584 0.9847C0.3199 0.9869 0.283 0.9986 0.243 0.9976C0.2029 0.9967 0.1518 0.9958 0.1183 0.979C0.0849 0.9621 0.0524 0.9257 0.0422 0.8962C0.0319 0.8668 0.053 0.8332 0.0567 0.8022C0.0605 0.7711 0.0656 0.7406 0.0646 0.7098C0.0635 0.6791 0.0548 0.6483 0.0504 0.6175C0.046 0.5867 0.0388 0.556 0.0382 0.5252C0.0375 0.4944 0.0431 0.4636 0.0465 0.4329C0.05 0.4021 0.0582 0.3713 0.059 0.3405C0.0597 0.3097 0.056 0.279 0.0512 0.2482C0.0464 0.2174 0.0287 0.1875 0.0303 0.1559C0.0318 0.1242 0.0355 0.0815 0.0605 0.0582C0.0854 0.0349 0.1408 0.0234 0.18 0.0159Z"/>
+      </clipPath>
+    </svg>
+    <div class="top-text">
+      <h1>佐伯紅梨</h1>
+      <p class="roman" lang="en">Saeki Akari</p>
+      <p>
+        <span class="keep">農業ロボット「tsuchinoko」リーダー</span><br>
+        <span class="keep">広島商船高専 流通情報工学科 4年</span>
+      </p>
+      <!-- 下の場面へ飛ぶボタン。href="#〜" が飛び先の id -->
+      <nav class="jump" aria-label="ページ内リンク">
+        <a href="#tsuchinoko">tsuchinoko</a>
+        <a href="#goro">GORO</a>
+        <a href="#record">実績</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+
+    <!-- 場面2：ラメの布（id="works" が画面に入ると背景が切り替わる） -->
+    <div id="works">
+      <section id="tsuchinoko">
+        <h2>tsuchinoko</h2>
+        <p>
+          <span class="keep">土の中の大根の大きさを、</span><span class="keep">抜かずに測る農業ロボット。</span><br>
+          <span class="keep">リーダーとして開発しています。</span>
+        </p>
+      </section>
+
+      <section id="goro">
+        <img class="team-logo" src="img/goro_logo.webp" width="480" height="480" loading="lazy"
+             alt="GORO（Group of Radio Operators）ロゴ">
+        <h2><span class="keep">空の</span><span class="keep">コンセント</span></h2>
+        <p>
+          <span class="keep">飛んでいるドローンに、</span><span class="keep">電波で電気を送る研究。</span><br>
+          <span class="keep">チームGOROで、</span><span class="keep">画面と機械設計を担当しています。</span>
+        </p>
+      </section>
+    </div>
+
+    <!-- 場面3：濡れたガラス越しの花（id="awards" が画面に入ると背景が切り替わる） -->
+    <div id="awards">
+      <!-- tsuchinokoの実績。1件ずつ <li> で増やせる -->
+      <section class="record" id="record">
+        <h2><span class="keep">tsuchinokoの</span><span class="keep">実績</span></h2>
+        <p class="year">2026</p>
+        <ul class="awards">
+          <li>
+            <p class="event">
+              <span class="keep">第5回 高専GIRLS</span>
+              <span class="keep">SDGs×Technology Contest</span>
+              <span class="keep">（高専GCON2026）</span>
+            </p>
+            <p class="prize">文部科学大臣賞</p>
+            <div class="media pair">
+              <img class="logo" src="img/gcon2026.webp" width="1200" height="673" loading="lazy"
+                   alt="高専GCON2026 ロゴ">
+              <img class="photo" src="img/gcon_kekka.jpg" width="1600" height="1200" loading="lazy"
+                   alt="高専GCON2026 表彰式。文部科学大臣賞の賞状と盾を持つチームtsuchinoko">
+            </div>
+          </li>
+          <li>
+            <p class="event"><span class="keep">広島AIフードテック</span><span class="keep">ハッカソン</span></p>
+            <p class="prize">最優秀賞</p>
+          </li>
+          <li>
+            <p class="event"><span class="keep">AKATSUKIプロジェクト</span><span class="keep">「re-KOSEN」</span></p>
+            <p class="prize">採択</p>
+            <div class="media logos">
+              <img class="logo" src="img/akatsuki.webp" width="317" height="103" loading="lazy"
+                   alt="AKATSUKIプロジェクト ロゴ">
+              <img class="logo" src="img/re-kosen.svg" width="296" height="47" loading="lazy"
+                   alt="re-KOSEN ロゴ">
+            </div>
+          </li>
+        </ul>
+      </section>
+
+      <!-- GOROの実績。1件ずつ <li> で増やせる -->
+      <section class="record" id="goro-record">
+        <h2><span class="keep">GOROの</span><span class="keep">実績</span></h2>
+        <p class="year">2026</p>
+        <ul class="awards">
+          <li>
+            <p class="event">
+              <span class="keep">呉OCN</span>
+              <span class="keep">令和8年度</span>
+              <span class="keep">地域活性化研究・</span><span class="keep">学生の夢実現プロジェクト</span>
+            </p>
+            <p class="prize">採択</p>
+            <div class="media one">
+              <img class="logo" src="img/ocn.webp" width="318" height="200" loading="lazy"
+                   alt="呉OCN（Open College Network）ロゴ">
+            </div>
+          </li>
+          <li>
+            <p class="event"><span class="keep">高専防災減災</span><span class="keep">コンテスト</span></p>
+            <p class="prize">採択</p>
+            <div class="media one">
+              <img class="banner" src="img/bousai.webp" width="586" height="238" loading="lazy"
+                   alt="高専防災減災コンテスト バナー">
+            </div>
+          </li>
+        </ul>
+      </section>
+
+      <section>
+        <h2>できること</h2>
+        <p>
+          <span class="keep">機械設計、</span><span class="keep">フロントエンド、</span><span class="keep">ROS2、</span><span class="keep">C言語・マイコン</span><br>
+          <span class="keep">第二級陸上特殊無線技士、</span><span class="keep">小型船舶操縦士、</span><span class="keep">日商簿記2級</span>
+        </p>
+      </section>
+
+      <!-- 連絡先が決まったら、下のコメントを外して書き換える
+      <section>
+        <h2>連絡先</h2>
+        <p><a href="mailto:example@example.com">example@example.com</a></p>
+      </section>
+      -->
+    </div>
+
+  </main>
+
+</body>
+</html>
