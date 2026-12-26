@@ -460,7 +460,126 @@ section > .team-logo {
 
 /* 端末で「視差効果を減らす」を選んでいる人には動かさない */
 @media (prefers-reduced-motion: reduce) {
-  * {
+  *,
+  *::before,
+  *::after {
     animation: none !important;
+  }
+}
+
+/* ==============================
+   起動画面（splash.js が html の is-loading を外すと消える）
+   ============================== */
+.splash {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(circle at 50% 44%, #fff 0, #f4f9fb 34%, #d9e7ed 100%);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.9s ease, visibility 0s 0.9s;
+}
+
+.is-loading .splash {
+  opacity: 1;
+  visibility: visible;
+  transition: none;
+}
+
+/* 読み込み中はスクロールさせない */
+.is-loading body {
+  overflow: hidden;
+}
+
+/* 読み込み中はトップの文字の登場を止めておき、起動画面が消えてから始める */
+.is-loading .top * {
+  animation-play-state: paused;
+}
+
+.splash-inner {
+  display: grid;
+  justify-items: center;
+  /* 消えるとき、少し大きくなりながらぼやける */
+  transform: scale(1.06);
+  filter: blur(6px);
+  transition: transform 0.9s ease, filter 0.9s ease;
+}
+
+.is-loading .splash-inner {
+  transform: none;
+  filter: none;
+}
+
+/* 絵（背景が透明な PNG） */
+.splash-pic {
+  display: block;
+  width: min(56vw, 280px);
+  height: auto;
+  transform-origin: 50% 80%;
+  animation: sway 2.6s ease-in-out infinite alternate;
+}
+
+/* 足もとの水たまりの波紋 */
+.splash-inner::after {
+  content: "";
+  order: 1;
+  width: min(38vw, 190px);
+  height: 18px;
+  margin-top: calc(min(56vw, 280px) * -0.27); /* 絵の足もとまで上げる */
+  border-radius: 50%;
+  border: 1.5px solid rgba(110, 160, 185, 0.5);
+  background: radial-gradient(closest-side, rgba(140, 185, 205, 0.35), rgba(140, 185, 205, 0));
+  animation: ripple 2.6s ease-out infinite;
+}
+
+.splash-text {
+  order: 2;
+  margin-top: 22px;
+  font-size: 18px;
+  letter-spacing: 0.2em;
+}
+
+/* 「...」を1つずつ点滅 */
+.splash-text span {
+  animation: blink 1.4s infinite both;
+}
+
+.splash-text span:nth-child(2) {
+  animation-delay: 0.2s;
+}
+
+.splash-text span:nth-child(3) {
+  animation-delay: 0.4s;
+}
+
+@keyframes sway {
+  from {
+    transform: rotate(-3deg) translateY(0);
+  }
+  to {
+    transform: rotate(3deg) translateY(-4px);
+  }
+}
+
+@keyframes ripple {
+  from {
+    transform: scale(0.7);
+    opacity: 1;
+  }
+  to {
+    transform: scale(1.25);
+    opacity: 0;
+  }
+}
+
+@keyframes blink {
+  0%,
+  100% {
+    opacity: 0.15;
+  }
+  40% {
+    opacity: 1;
   }
 }

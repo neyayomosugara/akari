@@ -7,9 +7,25 @@
   <meta name="description" content="佐伯紅梨のホームページ。農業ロボット「tsuchinoko」リーダー。広島商船高専 流通情報工学科 4年。">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kurenaido&display=swap">
   <link rel="stylesheet" href="style.css">
+  <link rel="preload" as="image" href="img/kidou.png">
+  <!-- 起動画面を出す合図。JSが動かない環境では起動画面は出ない。
+       万一 splash.js が読めなくても 8 秒で必ず消える -->
+  <script>
+    document.documentElement.classList.add("is-loading");
+    setTimeout(function () { document.documentElement.classList.remove("is-loading"); }, 8000);
+  </script>
+  <script src="splash.js" defer></script>
   <script src="main.js" defer></script>
 </head>
 <body>
+
+  <!-- 起動画面。読み込みが終わるとふわっと消える（splash.js） -->
+  <div class="splash" aria-hidden="true">
+    <div class="splash-inner">
+      <img class="splash-pic" src="img/kidou.png" width="554" height="554" alt="">
+      <p class="splash-text">よみこみ中<span>.</span><span>.</span><span>.</span></p>
+    </div>
+  </div>
 
   <!-- 背景。main.js が canvas に描く。描けない環境では fallback の静止画が見える -->
   <div class="fallback" aria-hidden="true"></div>
